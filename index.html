@@ -106,6 +106,10 @@ body.night .solar .thin,body.night .solar .date{color:var(--fg)}
 .step output small{font-size:12px;color:var(--dim);margin-left:2px}
 button:disabled{opacity:.3;cursor:default}
 
+#feed-form{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+#feed-form input{font:500 16px var(--font);color:var(--fg);background:var(--bg);border:1px solid var(--dim);border-radius:12px;padding:8px 10px;min-width:0;user-select:text;-webkit-user-select:text}
+#feed-form p{margin:0;font-size:12px;line-height:1.6}
+#feed-form .note{color:var(--dim)}
 .news{width:100%;max-width:92cqw;min-width:0;font-size:max(12px,min(2.9cqw,5.4cqh))}
 .news ol{list-style:none;margin:0;padding:0}
 .news li{border-top:1px solid var(--panel)}
@@ -193,7 +197,14 @@ body.night .colors{display:none}
   <section class="colors"><h2>色</h2><div class="row"><button class="sw" data-c="#ff9f0a" style="--c:#ff9f0a" aria-label="オレンジ"></button><button class="sw" data-c="#f4f4f6" style="--c:#f4f4f6" aria-label="白"></button><button class="sw" data-c="#30d158" style="--c:#30d158" aria-label="緑"></button><button class="sw" data-c="#64d2ff" style="--c:#64d2ff" aria-label="水色"></button><button class="sw" data-c="#ff6482" style="--c:#ff6482" aria-label="ピンク"></button></div></section>
   <section><h2>表示</h2><div class="row"><button id="night"></button><button id="h12" aria-pressed="false"></button><button id="fs">全画面</button></div></section>
   <section><h2>天気の場所</h2><select id="city" aria-label="天気の場所"></select></section>
-  <section><h2>ニュースの分野</h2><select id="cat" aria-label="ニュースの分野"></select></section>
+  <section><h2>ニュースの配信元</h2><select id="cat" aria-label="ニュースの配信元"></select>
+    <form id="feed-form" novalidate>
+      <input id="feed-url" type="url" inputmode="url" placeholder="追加するRSSのURL（https://）" aria-label="RSSのURL" autocapitalize="off" autocomplete="off">
+      <input id="feed-name" type="text" placeholder="表示名（省略可）" aria-label="表示名">
+      <div class="row"><button type="submit">追加</button><button type="button" id="feed-del" hidden>この配信元を削除</button></div>
+      <p id="feed-msg" role="status"></p>
+      <p class="note">追加した配信元は、直接読めない場合に外部サービス rss2json.com を経由します（URLがそのサービスに送られます）。</p>
+    </form></section>
   <section><h2>写真</h2><label class="pick">写真を選ぶ<input id="repick" type="file" accept="image/*" multiple></label></section>
 </aside>
 <button id="alarm" hidden>時間です<br><small>タップで止める</small></button>
@@ -356,11 +367,18 @@ $("city").onchange=e=>{
 
 /* ---------- news (NHK RSS through the _redirects proxy) ---------- */
 const CATS=[["cat0","主要"],["cat1","社会"],["cat4","政治"],["cat5","経済"],["cat6","国際"],["cat3","科学・医療"],["cat2","文化・エンタメ"],["cat7","スポーツ"]];
-let news=null,newsFailed=false,newsAt=0;
+let news=null,newsFailed=false,newsAt=0,newsWhy="";
+const feeds=()=>Array.isArray(prefs.feeds)?prefs.feeds:(prefs.feeds=[]);
+const custom=()=>feeds().find(f=>"u:"+f.url==prefs.cat);
+const sourceName=()=>custom()?.name||"NHKニュース";
 function renderNews(){
   all("[data-news]",box=>{
     box.textContent="";
-    if(!news){box.innerHTML=`<p class="msg">${newsFailed?"ニュースを取得できません。<br>配布版のzipをNetlifyに置いて開くと表示されます。":"ニュースを読み込んでいます"}</p>`;return}
+    if(!news){
+      const m=box.appendChild(document.createElement("p"));m.className="msg";
+      m.textContent=newsFailed?`ニュースを取得できません。原因：${newsWhy}`:"ニュースを読み込んでいます";
+      return;
+    }
     const v=box.dataset.news,items=v=="one"?[news[newsAt%news.length]]:news.slice(0,v=="mini"?3:6);
     const ol=box.appendChild(document.createElement("ol"));
     for(const n of items){
@@ -369,28 +387,70 @@ function renderNews(){
       a.appendChild(document.createElement("time")).textContent=n.time;
       a.appendChild(document.createElement("span")).textContent=n.title;
     }
-    box.insertAdjacentHTML("beforeend",'<div class="src">NHKニュース</div>');
+    const src=box.appendChild(document.createElement("div"));src.className="src";src.textContent=sourceName();
   });
 }
+function when(text){
+  const d=new Date(text);
+  if(!text||isNaN(d))return"";
+  return d.toDateString()==new Date().toDateString()?d.getHours()+":"+pad(d.getMinutes()):(d.getMonth()+1)+"/"+d.getDate();
+}
+async function fromXML(url){
+  const r=await fetch(url,{cache:"no-cache"});
+  if(!r.ok)throw new Error(`HTTP ${r.status}`);
+  const x=new DOMParser().parseFromString(await r.text(),"text/xml");
+  const items=[...x.getElementsByTagName("item"),...x.getElementsByTagName("entry")].map(i=>{
+    const get=(...t)=>{for(const n of t){const e=i.getElementsByTagName(n)[0];if(e&&e.textContent.trim())return e.textContent.trim()}return""};
+    const links=[...i.getElementsByTagName("link")],l=links.find(e=>e.getAttribute("rel")=="alternate")||links[0];
+    return{title:get("title"),link:l?.getAttribute("href")||l?.textContent.trim()||"",time:when(get("pubDate","dc:date","updated","published"))};
+  }).filter(n=>n.title);
+  if(!items.length)throw new Error("RSSの記事が見つかりません");
+  const head=x.querySelector("channel > title, feed > title");
+  return{items,title:head?.textContent.trim()||""};
+}
+async function fromProxy(url){
+  const r=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(url));
+  const j=await r.json().catch(()=>({}));
+  if(j.status!="ok"||!j.items?.length)throw new Error("このURLは読み込めませんでした");
+  const decode=t=>new DOMParser().parseFromString(t||"","text/html").documentElement.textContent.trim();
+  return{title:decode(j.feed?.title),items:j.items.map(i=>({title:decode(i.title),link:i.link||"",time:when(i.pubDate?i.pubDate.replace(" ","T")+"Z":"")}))};
+}
+const readFeed=url=>fromXML(url).catch(()=>fromProxy(url));
 async function loadNews(){
-  const cat=prefs.cat;
+  const cat=prefs.cat,own=custom();
   try{
-    const r=await fetch(`nhk/${cat}.xml`,{cache:"no-cache"});
-    if(!r.ok)throw 0;
-    const x=new DOMParser().parseFromString(await r.text(),"text/xml");
-    const list=[...x.querySelectorAll("item")].map(i=>{
-      const get=t=>i.querySelector(t)?.textContent.trim()||"",d=new Date(get("pubDate"));
-      return{title:get("title"),link:get("link"),time:isNaN(d)?"":d.getHours()+":"+pad(d.getMinutes())};
-    }).filter(n=>n.title);
-    if(!list.length)throw 0;
+    const feed=own?await readFeed(own.url):await fromXML(`nhk/${cat}.xml`);
     if(cat!=prefs.cat)return;
-    news=list;newsFailed=false;
-  }catch(e){if(cat!=prefs.cat)return;newsFailed=true}
+    news=feed.items;newsFailed=false;
+  }catch(e){
+    if(cat!=prefs.cat)return;
+    newsFailed=true;newsWhy=!own&&/HTTP/.test(e.message)?`nhk/${cat}.xml が読めません（${e.message}）`:e.message;
+  }
   renderNews();
 }
-$("cat").innerHTML=CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("");
-$("cat").value=prefs.cat;
-$("cat").onchange=e=>{prefs.cat=e.target.value;save();news=null;newsFailed=false;newsAt=0;renderNews();loadNews()};
+function listFeeds(){
+  const sel=$("cat");sel.textContent="";
+  CATS.forEach(c=>sel.add(new Option("NHK "+c[1],c[0])));
+  feeds().forEach(f=>sel.add(new Option(f.name,"u:"+f.url)));
+  if(!custom()&&!CATS.some(c=>c[0]==prefs.cat))prefs.cat="cat0";
+  sel.value=prefs.cat;$("feed-del").hidden=!custom();
+}
+function selectFeed(value){prefs.cat=value;save();listFeeds();news=null;newsFailed=false;newsAt=0;renderNews();loadNews()}
+$("cat").onchange=e=>selectFeed(e.target.value);
+$("feed-form").onsubmit=async e=>{
+  e.preventDefault();
+  const url=$("feed-url").value.trim(),msg=$("feed-msg");
+  if(!/^https:\/\/\S+\.\S+/.test(url)){msg.textContent="https:// で始まるURLを入力してください";return}
+  msg.textContent="確認しています…";
+  try{
+    const feed=await readFeed(url),name=($("feed-name").value.trim()||feed.title||new URL(url).hostname).slice(0,40);
+    prefs.feeds=[...feeds().filter(f=>f.url!=url),{url,name}];
+    selectFeed("u:"+url);
+    $("feed-url").value=$("feed-name").value="";msg.textContent=`「${name}」を追加しました`;
+  }catch(err){msg.textContent="追加できません。RSSのURLかどうか確認してください"}
+};
+$("feed-del").onclick=()=>{prefs.feeds=feeds().filter(f=>"u:"+f.url!=prefs.cat);$("feed-msg").textContent="削除しました";selectFeed("cat0")};
+listFeeds();
 setInterval(()=>{if(news){newsAt++;renderNews()}},12000);
 
 /* ---------- timer ---------- */
