@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#000000">
 <style>body{margin:0;font:14px system-ui,sans-serif}[hidden]{display:none!important}</style>
 <title>スタンバイ時計</title>
-<meta name="claude:search" content="iPhoneのスタンバイ風の横画面置き時計。左右スワイプで時計、時計とカレンダー、天気、タイマー、写真を切り替え、上下スワイプでデザインを変える。色変更と赤い夜間モードに対応。">
+<meta name="claude:search" content="iPhoneのスタンバイ風の横画面置き時計。左右スワイプで時計、カレンダー、天気、ニュース、タイマー、写真を切り替え、上下スワイプでデザインを変える。設定は三本線ボタンにまとめてある。色変更と赤い夜間モードに対応。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@300;500;800&display=swap">
 <style>
@@ -95,10 +95,33 @@ body.night .solar .thin,body.night .solar .date{color:var(--fg)}
 .ringbox .base{stroke:var(--panel)}
 .ringbox .prog{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:289;transition:stroke-dashoffset .3s}
 .left{font-size:min(12cqw,20cqh)}
-.tl{font-size:min(30cqw,56cqh);color:var(--accent)}
-.tl.long{font-size:min(20cqw,50cqh)}
-.ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:min(40cqw,320px)}
-.stack .ctl{max-width:92cqw}
+.tl{font-size:min(22cqw,36cqh);color:var(--accent)}
+.tl.long{font-size:min(17cqw,36cqh)}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ctl .row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.steps{display:flex;gap:10px}
+.step{display:flex;flex-direction:column;align-items:center;gap:2px}
+.step button{width:58px;min-height:32px;padding:0;font-size:18px;touch-action:manipulation}
+.step output{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;line-height:1.4}
+.step output small{font-size:12px;color:var(--dim);margin-left:2px}
+button:disabled{opacity:.3;cursor:default}
+
+.news{width:100%;max-width:92cqw;min-width:0;font-size:max(12px,min(2.9cqw,5.4cqh))}
+.news ol{list-style:none;margin:0;padding:0}
+.news li{border-top:1px solid var(--panel)}
+.news li:first-child{border-top:0}
+.news a{display:flex;gap:.8em;align-items:baseline;color:var(--fg);text-decoration:none;padding:.42em 0;font-weight:500;line-height:1.35}
+.news time{flex:none;width:3.2em;color:var(--accent);font-weight:800;font-variant-numeric:tabular-nums;font-size:.85em}
+.news a span{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1}
+.news .src{font-size:max(11px,.7em);color:var(--dim);margin-top:.4em}
+.news .msg{margin:0 auto}
+.one{font-size:max(16px,min(5.4cqw,11cqh));text-align:center}
+.one a{display:block;line-height:1.5;font-weight:800}
+.one time{display:block;width:auto;margin-bottom:.3em;font-size:.6em}
+.news.one a span{-webkit-line-clamp:3}
+.news.one .src{font-size:12px}
+.withclock{flex-direction:column;gap:2cqh}
+.withclock .num{font-size:min(17cqw,32cqh);color:var(--accent)}
 
 .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 body.night .photo img{filter:brightness(.4) sepia(1) saturate(6) hue-rotate(-50deg)}
@@ -111,21 +134,26 @@ body.night .photo img{filter:brightness(.4) sepia(1) saturate(6) hue-rotate(-50d
 .photo.has .empty{display:none}
 .photo:not(.has) .over{display:none}
 
-#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;padding:7px 10px;border-radius:24px;background:var(--panel);transition:opacity .4s,visibility .4s;z-index:3}
+#menu-btn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));width:44px;height:44px;padding:0;display:grid;place-content:center;gap:4px;background:var(--panel);border:0;z-index:3;transition:opacity .4s,visibility .4s}
+#menu-btn i{display:block;width:20px;height:2px;border-radius:2px;background:var(--fg)}
 .off{opacity:0;visibility:hidden}
+#shade{position:fixed;inset:0;background:#0008;z-index:3}
+#menu{position:fixed;top:0;bottom:0;right:0;width:min(360px,100%);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;z-index:4;background:var(--panel);padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) 16px;display:flex;flex-direction:column;gap:12px}
+#menu header{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:16px}
+#menu h2{margin:0 0 6px;font-size:12px;font-weight:500;color:var(--dim);letter-spacing:.08em}
+#menu .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#menu select{width:100%}
 button,select,.pick{font:500 14px var(--font);color:var(--fg);background:transparent;border:1px solid var(--dim);border-radius:99px;min-height:36px;min-width:36px;padding:0 12px;cursor:pointer;box-sizing:border-box}
 .pick{display:inline-grid;place-items:center}
 select{background:var(--panel)}
 button:focus-visible,select:focus-visible,.pick:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .pick input{position:absolute;opacity:0;width:1px;height:1px}
-button.go{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.sw{width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border:2px solid transparent;background:var(--c)}
+button.go,#menu button[aria-current="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.sw{width:32px;height:32px;min-width:32px;min-height:32px;padding:0;border:2px solid transparent;background:var(--c)}
+#menu .sw{background:var(--c)}
 .sw[aria-pressed="true"]{border-color:var(--fg);box-shadow:inset 0 0 0 3px var(--panel)}
-body.night .sw{display:none}
-#tabs{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:4px;background:var(--panel);border-radius:99px;padding:4px;z-index:3;transition:opacity .4s,visibility .4s;white-space:nowrap}
-#tabs button{border:0;min-height:30px;font-size:12px;padding:0 10px}
-#tabs button[aria-current="true"]{background:var(--fg);color:var(--bg)}
-#dots{position:fixed;right:max(6px,env(safe-area-inset-right,0px));top:50%;translate:0 -50%;display:flex;flex-direction:column;gap:7px;z-index:3;transition:opacity .4s,visibility .4s}
+body.night .colors{display:none}
+#dots{position:fixed;right:max(6px,env(safe-area-inset-right,0px));top:50%;translate:0 -50%;display:flex;flex-direction:column;gap:7px;z-index:2;transition:opacity .4s,visibility .4s}
 #dots i{width:7px;height:7px;border-radius:50%;background:var(--dim)}
 #dots i.on{background:var(--fg)}
 #alarm{position:fixed;inset:0;z-index:5;display:grid;place-content:center;gap:20px;text-align:center;background:var(--bg);border:0;border-radius:0;font-size:min(9vw,14vh);font-weight:800;color:var(--accent);animation:pulse 1s infinite alternate}
@@ -144,33 +172,36 @@ body.night .sw{display:none}
   .side .digital{font-size:24cqw}
   .wnow .row{font-size:24cqw}
   .wnow p,.side .wnow p,.date{font-size:5cqw}
-  .ctl{max-width:92cqw}
+  .withclock .num{font-size:22cqw}
+  .news{font-size:max(13px,4cqw)}
+  .news a span{-webkit-line-clamp:2}
+  .one{font-size:7cqw}
   .left{font-size:16cqw}
 }
-@media (prefers-reduced-motion:reduce){.shift,#bar,#tabs,#dots,.prog{transition:none}#alarm{animation:none}}
+@media (prefers-reduced-motion:reduce){.shift,#menu-btn,#dots,.prog{transition:none}#alarm{animation:none}}
 </style>
 
 </head><body>
 <div id="pager"></div>
-<nav id="tabs" aria-label="画面の種類"></nav>
 <div id="dots" aria-hidden="true"></div>
-<div id="bar">
-  <button class="sw" data-c="#ff9f0a" style="--c:#ff9f0a" aria-label="オレンジ"></button>
-  <button class="sw" data-c="#f4f4f6" style="--c:#f4f4f6" aria-label="白"></button>
-  <button class="sw" data-c="#30d158" style="--c:#30d158" aria-label="緑"></button>
-  <button class="sw" data-c="#64d2ff" style="--c:#64d2ff" aria-label="水色"></button>
-  <button class="sw" data-c="#ff6482" style="--c:#ff6482" aria-label="ピンク"></button>
-  <button id="design">デザイン切替</button>
-  <button id="night"></button>
-  <button id="h12" aria-pressed="false"></button>
-  <button id="fs">全画面</button>
-</div>
+<button id="menu-btn" aria-label="設定を開く" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
+<div id="shade" hidden></div>
+<aside id="menu" aria-label="設定" hidden>
+  <header>設定<button id="close" aria-label="閉じる">✕</button></header>
+  <section><h2>画面</h2><div class="row" id="tabs"></div></section>
+  <section><h2>デザイン</h2><div class="row" id="designs"></div></section>
+  <section class="colors"><h2>色</h2><div class="row"><button class="sw" data-c="#ff9f0a" style="--c:#ff9f0a" aria-label="オレンジ"></button><button class="sw" data-c="#f4f4f6" style="--c:#f4f4f6" aria-label="白"></button><button class="sw" data-c="#30d158" style="--c:#30d158" aria-label="緑"></button><button class="sw" data-c="#64d2ff" style="--c:#64d2ff" aria-label="水色"></button><button class="sw" data-c="#ff6482" style="--c:#ff6482" aria-label="ピンク"></button></div></section>
+  <section><h2>表示</h2><div class="row"><button id="night"></button><button id="h12" aria-pressed="false"></button><button id="fs">全画面</button></div></section>
+  <section><h2>天気の場所</h2><select id="city" aria-label="天気の場所"></select></section>
+  <section><h2>ニュースの分野</h2><select id="cat" aria-label="ニュースの分野"></select></section>
+  <section><h2>写真</h2><label class="pick">写真を選ぶ<input id="repick" type="file" accept="image/*" multiple></label></section>
+</aside>
 <button id="alarm" hidden>時間です<br><small>タップで止める</small></button>
 
 <script>
 const $=id=>document.getElementById(id), all=(s,f)=>document.querySelectorAll(s).forEach(f);
 const WD="日月火水木金土", pad=n=>String(n).padStart(2,"0");
-let prefs={color:"#ff9f0a",night:"auto",h12:false,page:0,v:[0,0,0,0,0],city:"35.68,139.69",geo:null,timer:{total:300,left:300,end:0}};
+let prefs={color:"#ff9f0a",night:"auto",h12:false,page:0,v:[0,0,0,0,0,0],cat:"cat0",city:"35.68,139.69",geo:null,timer:{total:300,left:300,end:0}};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem("standby2")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("standby2",JSON.stringify(prefs))}catch(e){}};
 
@@ -181,7 +212,9 @@ const CAL='<div class="cal"><div class="month"></div><div class="days"></div></d
 const DATE='<div class="date"></div>';
 const face=(inner,cls="",scls="")=>`<section class="face ${cls}"><div class="shift ${scls}">${inner}</div></section>`;
 const RING='<div class="ringbox"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="base" cx="50" cy="50" r="46"/><circle class="prog" cx="50" cy="50" r="46"/></svg><div class="num left"></div></div>';
-const CTL=`<div class="ctl">${[1,3,5,10,25,60].map(m=>`<button data-min="${m}">${m}分</button>`).join("")}<button data-act="add">＋1分</button><button data-act="run" class="go run"></button><button data-act="reset">リセット</button></div>`;
+const STEP=(u,l)=>`<div class="step"><button data-step="${u}" aria-label="${l}を増やす">＋</button><output data-unit="${u}"></output><button data-step="-${u}" aria-label="${l}を減らす">−</button></div>`;
+const CTL=`<div class="ctl"><div class="steps">${STEP(3600,"時間")}${STEP(60,"分")}${STEP(1,"秒")}</div><div class="row"><button data-act="run" class="go run"></button><button data-act="reset">リセット</button><button data-act="add">＋1分</button></div><div class="row">${[1,3,5,10].map(m=>`<button data-min="${m}">${m}分</button>`).join("")}</div></div>`;
+const NEWS=v=>`<div class="news ${v}" data-news="${v}"></div>`;
 const photo=over=>`<section class="face photo"><img alt="" hidden>${over}<div class="empty"><div class="msg">写真を選ぶと背景に表示されます。<br>複数選ぶと1分ごとに切り替わります。<br>写真はこの端末の中だけに保存されます。</div><label class="pick">写真を選ぶ<input type="file" accept="image/*" multiple></label></div></section>`;
 const WORLD=[["東京","Asia/Tokyo"],["ロンドン","Europe/London"],["ニューヨーク","America/New_York"],["シドニー","Australia/Sydney"]];
 
@@ -201,8 +234,13 @@ const PAGES=[
    face(`${DIAL()}<div class="side"><div class="wslot" data-w="now"></div></div>`)
  ]],
  ["天気",[
-   face(`<div class="wslot" data-w="now"></div><div class="wctl"></div>`,"","stack"),
+   face(`<div class="wslot" data-w="now"></div>`,"","stack"),
    face(`<div class="wslot" data-w="week"></div>`,"","stack")
+ ]],
+ ["ニュース",[
+   face(NEWS("list"),"","stack"),
+   face(NEWS("one"),"","stack"),
+   face(`<div class="num">${HM}</div>${NEWS("mini")}`,"","withclock")
  ]],
  ["タイマー",[
    face(RING+CTL),
@@ -218,6 +256,7 @@ const pager=$("pager");
 pager.innerHTML=PAGES.map(p=>`<div class="col" aria-label="${p[0]}">${p[1].join("")}</div>`).join("");
 const cols=[...pager.children];
 $("tabs").innerHTML=PAGES.map((p,i)=>`<button data-page="${i}">${p[0]}</button>`).join("");
+const NAMES=[["デジタル","重なり数字","空","パタパタ","アナログ","ミニマル","世界時計"],["アナログ＋暦","デジタル＋暦","アナログ＋天気"],["現在","5日間"],["一覧","1件ずつ","時計＋ニュース"],["円形","大きな数字"],["時計 左下","時計 中央","写真のみ"]];
 
 const NS="http://www.w3.org/2000/svg";
 function el(p,n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
@@ -266,6 +305,7 @@ function draw(){
     const x=(M%5-2)*3,y=(M%3-1)*3; // 焼き付き防止
     all(".shift,.over",e=>e.style.transform=`translate(${x}px,${y}px)`);
     if(M%30==0)loadWeather();
+    if(M%10==0)loadNews();
   }
 }
 function tick(){draw();setTimeout(tick,1000-new Date().getMilliseconds())}
@@ -303,9 +343,7 @@ async function loadWeather(){
     weather=await r.json();renderWeather();
   }catch(e){renderWeather(true)}
 }
-all(".wctl",e=>{
-  e.innerHTML=`<select id="city" aria-label="地域">${CITIES.map(c=>`<option value="${c[1]}">${c[0]}</option>`).join("")}<option value="geo">現在地</option></select>`;
-});
+$("city").innerHTML=CITIES.map(c=>`<option value="${c[1]}">${c[0]}</option>`).join("")+'<option value="geo">現在地</option>';
 $("city").value=prefs.city;
 $("city").onchange=e=>{
   prefs.city=e.target.value;save();weather=null;renderWeather();
@@ -316,14 +354,55 @@ $("city").onchange=e=>{
   }else loadWeather();
 };
 
+/* ---------- news (NHK RSS through the _redirects proxy) ---------- */
+const CATS=[["cat0","主要"],["cat1","社会"],["cat4","政治"],["cat5","経済"],["cat6","国際"],["cat3","科学・医療"],["cat2","文化・エンタメ"],["cat7","スポーツ"]];
+let news=null,newsFailed=false,newsAt=0;
+function renderNews(){
+  all("[data-news]",box=>{
+    box.textContent="";
+    if(!news){box.innerHTML=`<p class="msg">${newsFailed?"ニュースを取得できません。<br>配布版のzipをNetlifyに置いて開くと表示されます。":"ニュースを読み込んでいます"}</p>`;return}
+    const v=box.dataset.news,items=v=="one"?[news[newsAt%news.length]]:news.slice(0,v=="mini"?3:6);
+    const ol=box.appendChild(document.createElement("ol"));
+    for(const n of items){
+      const a=ol.appendChild(document.createElement("li")).appendChild(document.createElement("a"));
+      if(n.link.startsWith("https://")){a.href=n.link;a.target="_blank";a.rel="noopener"}
+      a.appendChild(document.createElement("time")).textContent=n.time;
+      a.appendChild(document.createElement("span")).textContent=n.title;
+    }
+    box.insertAdjacentHTML("beforeend",'<div class="src">NHKニュース</div>');
+  });
+}
+async function loadNews(){
+  const cat=prefs.cat;
+  try{
+    const r=await fetch(`nhk/${cat}.xml`,{cache:"no-cache"});
+    if(!r.ok)throw 0;
+    const x=new DOMParser().parseFromString(await r.text(),"text/xml");
+    const list=[...x.querySelectorAll("item")].map(i=>{
+      const get=t=>i.querySelector(t)?.textContent.trim()||"",d=new Date(get("pubDate"));
+      return{title:get("title"),link:get("link"),time:isNaN(d)?"":d.getHours()+":"+pad(d.getMinutes())};
+    }).filter(n=>n.title);
+    if(!list.length)throw 0;
+    if(cat!=prefs.cat)return;
+    news=list;newsFailed=false;
+  }catch(e){if(cat!=prefs.cat)return;newsFailed=true}
+  renderNews();
+}
+$("cat").innerHTML=CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("");
+$("cat").value=prefs.cat;
+$("cat").onchange=e=>{prefs.cat=e.target.value;save();news=null;newsFailed=false;newsAt=0;renderNews();loadNews()};
+setInterval(()=>{if(news){newsAt++;renderNews()}},12000);
+
 /* ---------- timer ---------- */
 const T=prefs.timer;let audio=null,beeper=null;
 const remain=()=>T.end?Math.max(0,Math.ceil((T.end-Date.now())/1000)):T.left;
 function drawTimer(){
   const r=remain(),h=Math.floor(r/3600),txt=(h?h+":"+pad(Math.floor(r/60)%60):pad(Math.floor(r/60)))+":"+pad(r%60);
   all(".left,.tl",e=>{e.textContent=txt;e.classList.toggle("long",h>0)});
-  all(".prog",e=>e.style.strokeDashoffset=289*(1-r/T.total));
+  all(".prog",e=>e.style.strokeDashoffset=289*(1-r/(T.total||1)));
   all(".run",e=>e.textContent=T.end?"一時停止":"開始");
+  all("output[data-unit]",e=>{const u=+e.dataset.unit,n=u==3600?h:u==60?Math.floor(r/60)%60:r%60;e.innerHTML=`${pad(n)}<small>${u==3600?"時":u==60?"分":"秒"}</small>`});
+  all("[data-step]",b=>b.disabled=!!T.end);
   if(T.end&&r==0){T.end=0;T.left=T.total;save();ring();drawTimer()}
 }
 function beep(){
@@ -334,14 +413,24 @@ function ring(){$("alarm").hidden=false;beep();beeper=setInterval(beep,1200)}
 $("alarm").onclick=()=>{$("alarm").hidden=true;clearInterval(beeper)};
 function timerAction(b){
   try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}
-  if(b.dataset.min){T.total=T.left=b.dataset.min*60;T.end=0}
+  if(b.dataset.step){
+    if(T.end)return;
+    const d=+b.dataset.step,u=Math.abs(d),size=u==3600?24:60,n=Math.floor(T.left/u)%size;
+    T.total=T.left=T.left+(((n+Math.sign(d)+size)%size)-n)*u; // each unit wraps on its own
+  }
+  else if(b.dataset.min){T.total=T.left=b.dataset.min*60;T.end=0}
   else if(b.dataset.act=="add"){const r=remain()+60;T.total=Math.max(T.total,r);T.left=r;if(T.end)T.end+=60000}
   else if(b.dataset.act=="reset"){T.end=0;T.left=T.total}
   else if(T.end){T.left=remain();T.end=0}
-  else T.end=Date.now()+T.left*1000;
+  else if(T.left>0)T.end=Date.now()+T.left*1000;
   save();drawTimer();
 }
 setInterval(drawTimer,250);
+/* hold ＋/− to repeat */
+let hold,rep_,held=false;
+const release=()=>{clearTimeout(hold);clearInterval(rep_)};
+pager.addEventListener("pointerdown",e=>{const b=e.target.closest("[data-step]");held=false;if(!b)return;hold=setTimeout(()=>{rep_=setInterval(()=>{held=true;timerAction(b)},90)},450)});
+["pointerup","pointercancel","pointerleave"].forEach(n=>pager.addEventListener(n,release));
 
 /* ---------- photos (stored on this device) ---------- */
 let photos=[],photoIndex=0,photoURL="";
@@ -363,9 +452,7 @@ async function pickPhotos(files){
   if(out.length){photos=out;photoIndex=0;showPhoto();storePhotos(out)}
 }
 all(".photo input",i=>i.onchange=()=>pickPhotos(i.files));
-/* change photos later from the bar */
-$("bar").insertAdjacentHTML("beforeend",'<label class="pick" id="repick">写真を変更<input type="file" accept="image/*" multiple></label>');
-$("repick").querySelector("input").onchange=e=>pickPhotos(e.target.files);
+$("repick").onchange=e=>pickPhotos(e.target.files);
 
 /* ---------- navigation ---------- */
 const clamp=(n,m)=>Math.max(0,Math.min(m-1,n));
@@ -375,30 +462,41 @@ function marks(){
   const p=page(),c=cols[p],v=variant(c);
   all("#tabs button",b=>b.setAttribute("aria-current",b.dataset.page==p));
   $("dots").innerHTML=[...c.children].map((_,i)=>`<i class="${i==v?"on":""}"></i>`).join("");
-  $("repick").hidden=p!=4;
+  $("designs").innerHTML=NAMES[p].map((n,i)=>`<button data-design="${i}" aria-current="${i==v}">${n}</button>`).join("");
 }
 function place(){pager.scrollLeft=pager.clientWidth*prefs.page;cols.forEach((c,i)=>c.scrollTop=c.clientHeight*(prefs.v[i]||0))}
-const goPage=i=>pager.scrollTo({left:pager.clientWidth*clamp(i,cols.length),behavior:"smooth"});
-const goDesign=(i)=>{const c=cols[page()];c.scrollTo({top:c.clientHeight*((i+c.children.length)%c.children.length),behavior:"smooth"})};
+const goPage=(i,behavior="smooth")=>pager.scrollTo({left:pager.clientWidth*clamp(i,cols.length),behavior});
+const goDesign=(i,behavior="smooth")=>{const c=cols[page()];c.scrollTo({top:c.clientHeight*((i+c.children.length)%c.children.length),behavior})};
 pager.addEventListener("scroll",()=>{prefs.page=page();save();marks()},{passive:true});
 cols.forEach((c,i)=>c.addEventListener("scroll",()=>{prefs.v[i]=variant(c);save();marks()},{passive:true}));
 addEventListener("resize",place);
 
 let timer;
-const chrome=on=>["bar","tabs","dots"].forEach(id=>$(id).classList.toggle("off",!on));
-function show(){chrome(true);clearTimeout(timer);timer=setTimeout(()=>{if(!$("bar").contains(document.activeElement)||!document.activeElement.matches(":focus-visible"))chrome(false)},5000)}
+const chrome=on=>["menu-btn","dots"].forEach(id=>$(id).classList.toggle("off",!on));
+function show(){chrome(true);clearTimeout(timer);timer=setTimeout(()=>chrome(false),5000)}
+function openMenu(open){
+  $("menu").hidden=$("shade").hidden=!open;
+  $("menu-btn").setAttribute("aria-expanded",open);
+  if(open){marks();$("close").focus({preventScroll:true})}else show();
+}
+$("menu-btn").onclick=()=>{wake();openMenu(true)};
+$("close").onclick=$("shade").onclick=()=>openMenu(false);
 pager.addEventListener("click",e=>{
   wake();
-  const b=e.target.closest("[data-min],[data-act]");
-  if(b)return timerAction(b);
+  const b=e.target.closest("[data-min],[data-act],[data-step]");
+  if(b){if(!held)timerAction(b);held=false;return}
   if(e.target.closest("button,select,label,input,a"))return;
-  if($("bar").classList.contains("off"))show();else chrome(false);
+  if($("menu-btn").classList.contains("off"))show();else chrome(false);
 });
-$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){goPage(+b.dataset.page);show()}});
-$("bar").addEventListener("click",()=>{show();wake()});
+$("menu").addEventListener("click",e=>{
+  const t=e.target.closest("[data-page]"),d=e.target.closest("[data-design]");
+  if(t)goPage(+t.dataset.page,"auto");
+  if(d)goDesign(+d.dataset.design,"auto");
+});
 addEventListener("pointermove",e=>{if(e.pointerType=="mouse")show()});
 addEventListener("keydown",e=>{
-  if(e.target.matches("select,input"))return;
+  if(e.key=="Escape")return openMenu(false);
+  if(!$("menu").hidden||e.target.matches("select,input"))return;
   const k={ArrowLeft:()=>goPage(page()-1),ArrowRight:()=>goPage(page()+1),ArrowUp:()=>goDesign(variant(cols[page()])-1),ArrowDown:()=>goDesign(variant(cols[page()])+1)}[e.key];
   if(k){e.preventDefault();k();show()}
 });
@@ -410,7 +508,6 @@ function setColor(c){
   all(".sw",b=>b.setAttribute("aria-pressed",b.dataset.c==c));
 }
 all(".sw",b=>b.onclick=()=>{setColor(b.dataset.c);save()});
-$("design").onclick=()=>goDesign(variant(cols[page()])+1);
 $("night").onclick=()=>{prefs.night={auto:"on",on:"off",off:"auto"}[prefs.night];applyNight();save()};
 const h12Label=()=>{$("h12").textContent=prefs.h12?"12時間表示":"24時間表示";$("h12").setAttribute("aria-pressed",prefs.h12)};
 $("h12").onclick=()=>{prefs.h12=!prefs.h12;h12Label();draw();save()};
@@ -422,6 +519,6 @@ let lock=null;
 async function wake(){if(lock&&!lock.released)return;try{lock=await navigator.wakeLock.request("screen")}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){wake();lastMin=-1}});
 
-setColor(prefs.color);h12Label();renderWeather();tick();drawTimer();place();marks();loadWeather();loadPhotos();show();wake();
+setColor(prefs.color);h12Label();renderWeather();renderNews();loadNews();tick();drawTimer();place();marks();loadWeather();loadPhotos();show();wake();
 </script>
 </body></html>
