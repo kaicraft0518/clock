@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-title" content="スタンバイ時計">
 <meta name="theme-color" content="#000000">
 <style>body{margin:0;font:14px system-ui,sans-serif}[hidden]{display:none!important}</style>
-<title>Study Clock</title>
-<meta name="claude:search" content="iPhoneのスタンバイ風の横画面置き時計。左右スワイプで時計、カレンダー、天気、ニュース、タイマー、写真を切り替え、上下スワイプでデザインを変える。設定は三本線ボタンにまとめてある。色変更と赤い夜間モードに対応。">
+<title>スタンバイ時計</title>
+<meta name="claude:search" content="iPhoneのスタンバイ風の横画面置き時計。左右スワイプでウィジェットを自由に並べたホーム、時計、カレンダー、天気、ニュース、タイマー、写真を切り替え、上下スワイプでデザインを変える。設定は三本線ボタンにまとめてある。色変更と赤い夜間モードに対応。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@300;500;800&display=swap">
 <style>
@@ -27,6 +27,12 @@ body.night{--fg:#ff3b30;--dim:#8f201a;--accent:#ff3b30;--panel:#1d0605}
 .num{font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .date{font-size:min(4.4cqw,8cqh);color:var(--dim);font-weight:500}
 .blink{opacity:var(--blink,1)}
+.date{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:.9em;text-align:center}
+.dw{display:inline-flex;align-items:center;gap:.25em;white-space:nowrap}
+.dw .wx{font-size:1.3em;stroke-width:2.4}
+.solar .dw .wx{stroke:#fff}
+body.night .solar .dw .wx{stroke:var(--fg)}
+.photo .over:not(.center) .date{justify-content:flex-start}
 
 .digital{font-size:min(31cqw,66cqh);color:var(--accent)}
 .thin{font-size:min(33cqw,66cqh);font-weight:300;color:var(--fg)}
@@ -176,7 +182,69 @@ body.sec .photo .over.center .num{font-size:min(25cqw,56cqh)}
 body.sec .flip{gap:2cqw}
 body.sec .flip span{width:35cqw;font-size:min(23cqw,42cqh)}
 body.sec .flip .ss{width:16cqw;margin:0;opacity:1;align-self:end;height:min(30cqh,22cqw);font-size:min(10cqw,18cqh)}
+/* ---------- home widgets: 6×4 grid ---------- */
+.face.home{display:flex;align-items:center;justify-content:center;padding-top:8px;padding-bottom:8px}
+.wgrid{position:relative;width:min(100cqw - 36px,230cqh);height:min(100cqh - 16px,80cqw);transition:transform 2s}
+.w{position:absolute;box-sizing:border-box;padding:4px}
+.wbody{height:100%;background:#111113;border-radius:18px;overflow:hidden;container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;position:relative}
+body.night .wbody{background:#140403}
+.wbody .wnum{font-size:min(31cqw,62cqh);color:var(--accent)}
+body.sec .wbody .wnum{font-size:min(26cqw,62cqh)}
+.wbody .date{font-size:min(7cqw,13cqh)}
+.wbody .dial{width:min(94cqw,94cqh);height:min(94cqw,94cqh)}
+.wbody .cal{width:96cqw}
+.wbody .month{font-size:min(6cqw,9cqh);line-height:1.3}
+.wbody .days{font-size:min(5.4cqw,7.6cqh)}
+.wbody .days span{height:12cqh}
+.wbody .days .today{width:min(12cqh,11cqw)}
+.wbody .wslot{max-width:100%}
+.wbody .wnow{gap:2cqh}
+.wbody .wnow .row{font-size:min(24cqw,40cqh)}
+.wbody .wnow p{font-size:max(10px,min(6.4cqw,10cqh))}
+.wbody.mini .wnow .row{font-size:min(30cqw,70cqh)}
+.wbody.mini .wnow p,.wbody .credit{display:none}
+.wbody .msg{max-width:92cqw;font-size:max(10px,min(5cqw,9cqh));line-height:1.5}
+.wbody.mini .msg{font-size:10px;line-height:1.3}
+.wbody .week{width:96cqw;font-size:min(3.8cqw,9cqh)}
+.wbody .week .wx{font-size:min(10cqw,24cqh)}
+.wbody .week div{gap:1cqh}
+.wbody .news{max-width:94cqw;font-size:max(11px,min(4.2cqw,8.4cqh))}
+.wbody .news a{padding:.3em 0}
+.wbody.tall .news{font-size:max(11px,min(4.4cqw,4.6cqh))}
+.wbody.tall .news a span{-webkit-line-clamp:2}
+.wbody .left{font-size:min(22cqw,34cqh)}
+.wbody .ctl{max-width:96cqw;gap:6px}
+.wbody .world{width:94cqw;gap:2cqmin}
+.wbody .world div{padding:1cqh 2cqw;background:none}
+.wbody .world small{font-size:max(10px,min(4cqw,8cqh))}
+.wbody .world b{font-size:min(11cqw,17cqh)}
+body.sec .wbody .world b{font-size:min(8.5cqw,17cqh)}
+.wbody.photo .empty .msg{font-size:max(10px,min(6cqw,11cqh))}
+.wbody.photo img{border-radius:18px}
+.day b{font-size:min(30cqw,55cqh);line-height:1;color:var(--accent)}
+.day{display:flex;flex-direction:column;align-items:center;gap:2cqh;font-weight:800;font-size:min(9cqw,18cqh)}
+.wempty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--dim)}
+.wx-btn,.size-btn{display:none;position:absolute;z-index:2;background:var(--fg);color:var(--bg);border:0;font-size:12px;font-weight:800}
+.wx-btn{top:0;left:0;width:36px;padding:0}
+.size-btn{right:0;bottom:0}
+body.editing .wx-btn,body.editing .size-btn{display:block}
+body.editing #pager,body.editing .col{overflow:hidden}
+body.editing .w{touch-action:none;cursor:grab}
+body.editing .wbody{outline:1px dashed var(--dim);pointer-events:none}
+body.editing .face.home{padding-bottom:56px}
+body.editing .wgrid{height:min(100cqh - 64px,80cqw);transform:none!important;transition:none;
+  background-image:linear-gradient(var(--panel) 1px,transparent 1px),linear-gradient(90deg,var(--panel) 1px,transparent 1px);background-size:calc(100%/6) 25%}
+.w.drag{z-index:5;opacity:.85}
+body.editing #menu-btn,body.editing #dots{display:none}
+#editbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;z-index:3;white-space:nowrap;background:var(--panel);border-radius:99px;padding:5px 8px}
+#editmsg{font-size:12px;color:var(--dim);padding:0 4px}
+#picker{position:fixed;inset:0;z-index:4;background:#000d;overflow-y:auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));box-sizing:border-box}
+#picker .box{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+#picker .item{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#picker b{width:7em}
+
 @media (orientation:portrait){
+  .wgrid{height:min(100cqh - 16px,80cqw)}
   body.sec .digital,body.sec .thin{font-size:25cqw}
   body.sec .side .digital{font-size:20cqw}
   .shift{flex-direction:column;gap:3cqh}
@@ -208,9 +276,10 @@ body.sec .flip .ss{width:16cqw;margin:0;opacity:1;align-self:end;height:min(30cq
 <aside id="menu" aria-label="設定" hidden>
   <header>設定<button id="close" aria-label="閉じる">✕</button></header>
   <section><h2>画面</h2><div class="row" id="tabs"></div></section>
+  <section><h2>ホームのウィジェット</h2><div class="row"><button id="edit">配置を編集</button></div></section>
   <section><h2>デザイン</h2><div class="row" id="designs"></div></section>
   <section class="colors"><h2>色</h2><div class="row"><button class="sw" data-c="#ff9f0a" style="--c:#ff9f0a" aria-label="オレンジ"></button><button class="sw" data-c="#f4f4f6" style="--c:#f4f4f6" aria-label="白"></button><button class="sw" data-c="#30d158" style="--c:#30d158" aria-label="緑"></button><button class="sw" data-c="#64d2ff" style="--c:#64d2ff" aria-label="水色"></button><button class="sw" data-c="#ff6482" style="--c:#ff6482" aria-label="ピンク"></button></div></section>
-  <section><h2>表示</h2><div class="row"><button id="night"></button><button id="h12" aria-pressed="false"></button><button id="sec" aria-pressed="false"></button><button id="fs">全画面</button></div></section>
+  <section><h2>表示</h2><div class="row"><button id="night"></button><button id="h12" aria-pressed="false"></button><button id="sec" aria-pressed="false"></button><button id="wdate" aria-pressed="false"></button><button id="fs">全画面</button></div></section>
   <section><h2>天気の場所</h2><select id="city" aria-label="天気の場所"></select></section>
   <section><h2>ニュースの配信元</h2><select id="cat" aria-label="ニュースの配信元"></select>
     <form id="feed-form" novalidate>
@@ -220,8 +289,11 @@ body.sec .flip .ss{width:16cqw;margin:0;opacity:1;align-self:end;height:min(30cq
       <p id="feed-msg" role="status"></p>
       <p class="note">追加した配信元は、直接読めない場合に外部サービス rss2json.com を経由します（URLがそのサービスに送られます）。</p>
     </form></section>
+  <p class="credit">天気データ: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>
   <section><h2>写真</h2><label class="pick">写真を選ぶ<input id="repick" type="file" accept="image/*" multiple></label></section>
 </aside>
+<div id="editbar" hidden><span id="editmsg">ドラッグで移動</span><button id="add">＋追加</button><button id="reset-layout">初期配置</button><button id="done" class="go">完了</button></div>
+<div id="picker" role="dialog" aria-label="ウィジェットを追加" hidden><div class="box"></div></div>
 <button id="alarm" hidden>時間です<br><small>タップで止める</small></button>
 
 <script>
@@ -229,6 +301,7 @@ const $=id=>document.getElementById(id), all=(s,f)=>document.querySelectorAll(s)
 const WD="日月火水木金土", pad=n=>String(n).padStart(2,"0");
 let prefs={color:"#ff9f0a",night:"auto",h12:false,page:0,v:[0,0,0,0,0,0],cat:"cat0",city:"35.68,139.69",geo:null,timer:{total:300,left:300,end:0}};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem("standby2")||"{}"))}catch(e){}
+if(!prefs.layouts){prefs.v=[0,...(prefs.v||[])];prefs.page=0}
 const save=()=>{try{localStorage.setItem("standby2",JSON.stringify(prefs))}catch(e){}};
 
 /* ---------- parts ---------- */
@@ -245,6 +318,7 @@ const photo=over=>`<section class="face photo"><img alt="" hidden>${over}<div cl
 const WORLD=[["東京","Asia/Tokyo"],["ロンドン","Europe/London"],["ニューヨーク","America/New_York"],["シドニー","Australia/Sydney"]];
 
 const PAGES=[
+ ["ホーム",[1,2,3].map(()=>'<section class="face home"><div class="wgrid"></div></section>')],
  ["時計",[
    face(`<div class="num digital">${HM}</div>${DATE}`,"","stack"),
    face(`<div class="num float"><span class="hh"></span><span class="mm"></span><span class="ss"></span></div>`),
@@ -282,16 +356,17 @@ const pager=$("pager");
 pager.innerHTML=PAGES.map(p=>`<div class="col" aria-label="${p[0]}">${p[1].join("")}</div>`).join("");
 const cols=[...pager.children];
 $("tabs").innerHTML=PAGES.map((p,i)=>`<button data-page="${i}">${p[0]}</button>`).join("");
-const NAMES=[["デジタル","重なり数字","空","パタパタ","アナログ","ミニマル","世界時計"],["アナログ＋暦","デジタル＋暦","アナログ＋天気"],["現在","5日間"],["一覧","1件ずつ","時計＋ニュース"],["円形","大きな数字"],["時計 左下","時計 中央","写真のみ"]];
+const NAMES=[["配置1","配置2","配置3"],["デジタル","重なり数字","空","パタパタ","アナログ","ミニマル","世界時計"],["アナログ＋暦","デジタル＋暦","アナログ＋天気"],["現在","5日間"],["一覧","1件ずつ","時計＋ニュース"],["円形","大きな数字"],["時計 左下","時計 中央","写真のみ"]];
 
 const NS="http://www.w3.org/2000/svg";
 function el(p,n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
-all(".dial",svg=>{
+const initDials=(root=document)=>root.querySelectorAll(".dial:empty").forEach(svg=>{
   for(let i=0;i<60;i++){const big=i%5==0;el(svg,"line",{x1:0,x2:0,y1:-97,y2:big?-89:-93,class:big?"tick major":"tick",transform:`rotate(${i*6})`})}
   for(let n=1;n<=12;n++){const a=n*Math.PI/6;el(svg,"text",{x:Math.sin(a)*74,y:-Math.cos(a)*74}).textContent=n}
   el(svg,"line",{class:"h",y1:6,y2:-46});el(svg,"line",{class:"m",y1:8,y2:-70});el(svg,"line",{class:"s",y1:16,y2:-84});
   el(svg,"circle",{r:4});
 });
+initDials();
 
 /* ---------- clock ---------- */
 let calKey="",lastMin=-1;
@@ -320,7 +395,10 @@ function draw(){
   all(".ss",e=>e.textContent=pad(S));
   document.documentElement.style.setProperty("--blink",S%2?.35:1);
   const date=(prefs.h12?(H<12?"午前　":"午後　"):"")+`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`;
-  all(".date",e=>e.textContent=date);
+  const w=prefs.wdate!==false&&weather?.current;
+  const line=`<span>${date}</span>`+(w?`<span class="dw">${icon(w.weather_code)}${Math.round(w.temperature_2m)}°</span>`:"");
+  all(".date",e=>{if(e.dataset.line!==line){e.dataset.line=line;e.innerHTML=line}});
+  all(".wd",e=>e.textContent=`${d.getMonth()+1}月 ${WD[d.getDay()]}曜日`);all(".dn",e=>e.textContent=d.getDate());
   all(".dial .h",e=>e.setAttribute("transform",`rotate(${(H%12)*30+M*.5})`));
   all(".dial .m",e=>e.setAttribute("transform",`rotate(${M*6+S*.1})`));
   all(".dial .s",e=>e.setAttribute("transform",`rotate(${S*6})`));
@@ -330,7 +408,7 @@ function draw(){
     lastMin=M;applyNight();solar(d);
     if(photos.length>1){photoIndex++;showPhoto()}
     const x=(M%5-2)*3,y=(M%3-1)*3; // 焼き付き防止
-    all(".shift,.over",e=>e.style.transform=`translate(${x}px,${y}px)`);
+    all(".shift,.over,.wgrid",e=>e.style.transform=`translate(${x}px,${y}px)`);
     if(M%30==0)loadWeather();
     if(M%10==0)loadNews();
   }
@@ -351,7 +429,7 @@ const ICONS={
 const kind=c=>c<=1?["sun",c?"晴れ":"快晴"]:c<=3?["cloud",c==2?"晴れ時々くもり":"くもり"]:c<=48?["fog","霧"]:c<=67||(c>=80&&c<=82)?["rain","雨"]:c<=86?["snow","雪"]:["storm","雷雨"];
 const icon=c=>`<svg class="wx" viewBox="0 0 32 32" role="img" aria-label="${kind(c)[1]}">${ICONS[kind(c)[0]]}</svg>`;
 const where=()=>prefs.city=="geo"?"現在地":(CITIES.find(c=>c[1]==prefs.city)||["東京"])[0];
-let weather=null;
+let weather=null,weatherFailed=false;
 function renderWeather(err){
   const CR='<div class="credit">天気データ: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></div>';
   all(".wslot",slot=>{
@@ -367,8 +445,8 @@ async function loadWeather(){
   try{
     const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5`);
     if(!r.ok)throw 0;
-    weather=await r.json();renderWeather();
-  }catch(e){renderWeather(true)}
+    weather=await r.json();weatherFailed=false;renderWeather();
+  }catch(e){weatherFailed=true;renderWeather(true)}
 }
 $("city").innerHTML=CITIES.map(c=>`<option value="${c[1]}">${c[0]}</option>`).join("")+'<option value="geo">現在地</option>';
 $("city").value=prefs.city;
@@ -395,7 +473,7 @@ function renderNews(){
       m.textContent=newsFailed?`ニュースを取得できません。原因：${newsWhy}`:"ニュースを読み込んでいます";
       return;
     }
-    const v=box.dataset.news,items=v=="one"?[news[newsAt%news.length]]:news.slice(0,v=="mini"?3:6);
+    const v=box.dataset.news,items=v=="one"?[news[newsAt%news.length]]:news.slice(0,+box.dataset.count||(v=="mini"?3:6));
     const ol=box.appendChild(document.createElement("ol"));
     for(const n of items){
       const a=ol.appendChild(document.createElement("li")).appendChild(document.createElement("a"));
@@ -559,6 +637,7 @@ $("menu-btn").onclick=()=>{wake();openMenu(true)};
 $("close").onclick=$("shade").onclick=()=>openMenu(false);
 pager.addEventListener("click",e=>{
   wake();
+  if(editing)return;
   const b=e.target.closest("[data-min],[data-act],[data-step]");
   if(b){if(!held)timerAction(b);held=false;return}
   if(e.target.closest("button,select,label,input,a"))return;
@@ -571,7 +650,8 @@ $("menu").addEventListener("click",e=>{
 });
 addEventListener("pointermove",e=>{if(e.pointerType=="mouse")show()});
 addEventListener("keydown",e=>{
-  if(e.key=="Escape")return openMenu(false);
+  if(e.key=="Escape"){if(!$("picker").hidden)$("picker").hidden=true;else if(editing)setEditing(false);else openMenu(false);return}
+  if(editing){keyMove(e);return}
   if(!$("menu").hidden||e.target.matches("select,input"))return;
   const k={ArrowLeft:()=>goPage(page()-1),ArrowRight:()=>goPage(page()+1),ArrowUp:()=>goDesign(variant(cols[page()])-1),ArrowDown:()=>goDesign(variant(cols[page()])+1)}[e.key];
   if(k){e.preventDefault();k();show()}
@@ -589,6 +669,8 @@ const h12Label=()=>{$("h12").textContent=prefs.h12?"12時間表示":"24時間表
 $("h12").onclick=()=>{prefs.h12=!prefs.h12;h12Label();draw();save()};
 const secLabel=()=>{document.body.classList.toggle("sec",!!prefs.sec);$("sec").textContent="秒: "+(prefs.sec?"オン":"オフ");$("sec").setAttribute("aria-pressed",!!prefs.sec)};
 $("sec").onclick=()=>{prefs.sec=!prefs.sec;secLabel();draw();save()};
+const wdLabel=()=>{const on=prefs.wdate!==false;$("wdate").textContent="時計の天気: "+(on?"オン":"オフ");$("wdate").setAttribute("aria-pressed",on)};
+$("wdate").onclick=()=>{prefs.wdate=prefs.wdate===false;wdLabel();draw();save()};
 const root=document.documentElement;
 if(!root.requestFullscreen)$("fs").hidden=true;
 $("fs").onclick=()=>{(document.fullscreenElement?document.exitFullscreen():root.requestFullscreen()).catch(()=>{})};
@@ -597,6 +679,138 @@ let lock=null;
 async function wake(){if(lock&&!lock.released)return;try{lock=await navigator.wakeLock.request("screen")}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){wake();lastMin=-1}});
 
-setColor(prefs.color);h12Label();secLabel();renderWeather();renderNews();loadNews();tick();drawTimer();place();marks();loadWeather();loadPhotos();show();wake();
+/* ---------- widgets ---------- */
+const SIZE={"2x1":"極小","2x2":"小","3x2":"中","4x2":"横長","6x2":"帯","2x4":"縦長","3x4":"半分","4x4":"大","6x4":"全面"};
+const newsBox=(w,h)=>`<div class="news w" data-news="w" data-count="${h>=4?(w>=4?6:5):3}"></div>`;
+const WIDGETS={
+  clock:["デジタル時計",["2x1","2x2","3x2","4x2","6x2","3x4","4x4","6x4"],(w,h)=>`<div class="num wnum">${HM}</div>${h>1?DATE:""}`],
+  analog:["アナログ時計",["2x2","3x2","2x4","3x4","4x4"],()=>DIAL()],
+  calendar:["カレンダー",["2x2","3x2","3x4","4x4"],()=>CAL],
+  weather:["今の天気",["2x1","2x2","3x2","3x4"],()=>'<div class="wslot" data-w="now"></div>'],
+  week:["週間天気",["4x2","6x2","4x4"],()=>'<div class="wslot" data-w="week"></div>'],
+  news:["ニュース",["3x2","4x2","6x2","3x4","4x4","6x4"],newsBox],
+  timer:["タイマー",["2x2","3x2","3x4","4x4"],(w,h)=>`<div class="num left"></div>${h>2?CTL:'<div class="ctl"><div class="row"><button data-act="run" class="go run"></button><button data-act="reset">リセット</button></div></div>'}`],
+  photo:["写真",["2x2","3x2","3x4","4x4","6x4"],()=>'<img alt="" hidden><div class="empty"><div class="msg">写真は設定から選べます</div></div>'],
+  world:["世界時計",["3x2","4x2","3x4","6x4"],()=>`<div class="world">${WORLD.map(c=>`<div><small>${c[0]}</small><b class="num" data-tz="${c[1]}"></b></div>`).join("")}</div>`],
+  date:["日付",["2x1","2x2"],()=>'<div class="day"><span class="wd"></span><b class="dn"></b></div>']
+};
+const W=(t,x,y,size)=>{const [w,h]=size.split("x").map(Number);return{t,x,y,w,h}};
+const defaults=()=>[
+  [W("analog",0,0,"3x4"),W("calendar",3,0,"3x4")],
+  [W("clock",0,0,"4x2"),W("weather",4,0,"2x2"),W("news",0,2,"4x2"),W("timer",4,2,"2x2")],
+  [W("clock",0,0,"6x2"),W("date",0,2,"2x2"),W("world",2,2,"4x2")]
+];
+const valid=i=>i&&WIDGETS[i.t]&&WIDGETS[i.t][1].includes(i.w+"x"+i.h)&&i.x>=0&&i.y>=0&&i.x+i.w<=6&&i.y+i.h<=4;
+prefs.layouts=defaults().map((d,n)=>Array.isArray(prefs.layouts?.[n])?prefs.layouts[n].filter(valid):d);
+const grids=[...document.querySelectorAll(".wgrid")];
+let editing=false;
+const here=()=>variant(cols[0]);
+const hit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+const fits=(list,i)=>i.x>=0&&i.y>=0&&i.x+i.w<=6&&i.y+i.h<=4&&!list.some(o=>o!==i&&hit(o,i));
+function spot(list,item){
+  for(let y=0;y<=4-item.h;y++)for(let x=0;x<=6-item.w;x++){const c={...item,x,y};if(!list.some(o=>o!==item&&hit(o,c)))return c}
+  return null;
+}
+const pos=(el,i)=>Object.assign(el.style,{left:i.x/6*100+"%",top:i.y/4*100+"%",width:i.w/6*100+"%",height:i.h/4*100+"%"});
+function refresh(){calKey="";lastMin=-1;draw();drawTimer();renderWeather(!weather&&weatherFailed);renderNews();showPhoto()}
+function build(){
+  grids.forEach((g,n)=>{
+    g.textContent="";
+    prefs.layouts[n].forEach((item,k)=>{
+      const def=WIDGETS[item.t],el=g.appendChild(document.createElement("div")),size=item.w+"x"+item.h;
+      el.className="w";el.dataset.k=k;el.tabIndex=editing?0:-1;el.setAttribute("aria-label",def[0]);pos(el,item);
+      el.innerHTML=`<div class="wbody ${item.t=="photo"?"photo":""} ${item.h==1?"mini":""} ${item.h==4?"tall":""}">${def[2](item.w,item.h)}</div><button class="wx-btn" aria-label="${def[0]}を削除">✕</button><button class="size-btn" aria-label="${def[0]}のサイズを変える">${SIZE[size]} ⤢</button>`;
+    });
+    if(!prefs.layouts[n].length)g.innerHTML='<div class="wempty">ウィジェットがありません<br>設定の「配置を編集」から追加できます</div>';
+    initDials(g);
+  });
+  refresh();
+}
+let msgTimer;
+function say(t){$("editmsg").textContent=t;clearTimeout(msgTimer);msgTimer=setTimeout(()=>$("editmsg").textContent="ドラッグで移動",2500)}
+function setEditing(on){
+  editing=on;document.body.classList.toggle("editing",on);$("editbar").hidden=!on;$("picker").hidden=true;
+  build();if(!on)show();
+}
+$("edit").onclick=()=>{
+  const n=page()==0?here():prefs.v[0]||0;
+  openMenu(false);goPage(0,"auto");cols[0].scrollTop=cols[0].clientHeight*n;setEditing(true);
+};
+$("done").onclick=()=>setEditing(false);
+$("reset-layout").onclick=e=>{
+  const b=e.currentTarget;
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent="もう一度で戻す";setTimeout(()=>{delete b.dataset.sure;b.textContent="初期配置"},3000);return}
+  delete b.dataset.sure;b.textContent="初期配置";prefs.layouts[here()]=defaults()[here()];save();build();
+};
+function resize(k){
+  const list=prefs.layouts[here()],item=list[k],sizes=WIDGETS[item.t][1];
+  let at=sizes.indexOf(item.w+"x"+item.h);
+  for(let n=1;n<sizes.length;n++){
+    const [w,h]=sizes[(at+n)%sizes.length].split("x").map(Number),c={...item,w,h,x:Math.min(item.x,6-w),y:Math.min(item.y,4-h)};
+    const others=list.filter(o=>o!==item),ok=others.some(o=>hit(o,c))?spot(others,c):c;
+    if(ok){Object.assign(item,ok);save();build();return}
+  }
+  say("ほかのサイズが入る空きがありません");
+}
+function moveTo(k,x,y){
+  const list=prefs.layouts[here()],item=list[k],from={x:item.x,y:item.y};
+  const c={...item,x:clamp(x,7-item.w),y:clamp(y,5-item.h)},over=list.filter(o=>o!==item&&hit(o,c));
+  if(over.length){ // push the covered widgets into the vacated space, or give up
+    const trial=list.filter(o=>o!==item&&!over.includes(o)).concat(c),moved=[];
+    for(const o of over){
+      const back={...o,x:o.x-c.x+from.x,y:o.y-c.y+from.y};
+      const to=fits(trial,back)?back:spot(trial,o);
+      if(!to){say("そこには置けません");build();return}
+      trial.push(to);moved.push([o,to]);
+    }
+    moved.forEach(([o,to])=>Object.assign(o,to));
+  }
+  item.x=c.x;item.y=c.y;save();build();
+}
+function keyMove(e){
+  const el=e.target.closest?.(".w"),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(!el||!d)return;
+  e.preventDefault();const k=+el.dataset.k,i=prefs.layouts[here()][k];moveTo(k,i.x+d[0],i.y+d[1]);
+  grids[here()].querySelector(`[data-k="${k}"]`)?.focus();
+}
+let drag=null;
+grids.forEach(g=>{
+  g.addEventListener("pointerdown",e=>{
+    const el=e.target.closest(".w");
+    if(!editing||drag||!el||e.target.closest("button"))return;
+    drag={el,g,id:e.pointerId,x:e.clientX,y:e.clientY};el.classList.add("drag");el.setPointerCapture(e.pointerId);
+  });
+  g.addEventListener("pointermove",e=>{
+    if(drag&&e.pointerId==drag.id)drag.el.style.transform=`translate(${e.clientX-drag.x}px,${e.clientY-drag.y}px)`;
+  });
+  const end=e=>{
+    if(!drag||e.pointerId!=drag.id)return;
+    const {el,g:grid,x,y}=drag;drag=null;
+    if(e.type=="pointercancel"){build();return}
+    const k=+el.dataset.k,i=prefs.layouts[here()][k];
+    moveTo(k,i.x+Math.round((e.clientX-x)/(grid.clientWidth/6)),i.y+Math.round((e.clientY-y)/(grid.clientHeight/4)));
+  };
+  g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end);
+  g.addEventListener("click",e=>{
+    if(!editing)return;
+    const el=e.target.closest(".w");if(!el)return;
+    if(e.target.closest(".wx-btn")){prefs.layouts[here()].splice(+el.dataset.k,1);save();build()}
+    else if(e.target.closest(".size-btn"))resize(+el.dataset.k);
+  });
+});
+$("add").onclick=()=>{
+  $("picker").firstElementChild.innerHTML='<div class="item"><b>追加する</b><button data-close>閉じる</button></div>'+Object.entries(WIDGETS).map(([t,d])=>`<div class="item"><b>${d[0]}</b>${d[1].map(z=>{const [w,h]=z.split("x").map(Number),free=spot(prefs.layouts[here()],{w,h});return`<button data-add="${t}" data-size="${z}" ${free?"":"disabled"}>${SIZE[z]} ${w}×${h}</button>`}).join("")}</div>`).join("");
+  $("picker").hidden=false;
+};
+$("picker").onclick=e=>{
+  const b=e.target.closest("button");
+  if(b?.dataset.add){
+    const list=prefs.layouts[here()],c=spot(list,W(b.dataset.add,0,0,b.dataset.size));
+    if(c){list.push(c);save();build()}
+    $("picker").hidden=true;
+  }else if(b||e.target==$("picker"))$("picker").hidden=true;
+};
+
+setColor(prefs.color);h12Label();secLabel();wdLabel();renderWeather();renderNews();loadNews();tick();drawTimer();place();build();save();marks();loadWeather();loadPhotos();show();wake();
 </script>
 </body></html>
