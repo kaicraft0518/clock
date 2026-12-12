@@ -51,6 +51,7 @@ body.night .solar .thin,body.night .solar .date{color:var(--fg)}
 .world div{background:var(--panel);border-radius:4cqmin;padding:3cqh 3cqw;min-width:0}
 .world small{display:block;color:var(--dim);font-size:min(3.4cqw,6cqh)}
 .world b{font-size:min(12cqw,24cqh)}
+body.sec .world b{font-size:min(9cqw,22cqh)}
 
 .dial{width:min(44cqw,86cqh);height:min(44cqw,86cqh);flex:none}
 .big .dial{width:min(94cqw,92cqh);height:min(94cqw,92cqh)}
@@ -163,7 +164,21 @@ body.night .colors{display:none}
 #alarm{position:fixed;inset:0;z-index:5;display:grid;place-content:center;gap:20px;text-align:center;background:var(--bg);border:0;border-radius:0;font-size:min(9vw,14vh);font-weight:800;color:var(--accent);animation:pulse 1s infinite alternate}
 @keyframes pulse{to{background:var(--panel)}}
 
+body:not(.sec) .ss,body:not(.sec) .dial .s{display:none}
+.num .ss{font-size:.36em;margin-left:.15em;opacity:.7}
+.float .ss{align-self:flex-end;margin-bottom:.25em}
+body.sec .clean .s{display:inline}
+body.sec .digital{font-size:min(26cqw,62cqh)}
+body.sec .thin{font-size:min(27cqw,62cqh)}
+body.sec .float{font-size:min(30cqw,70cqh)}
+body.sec .side .digital{font-size:min(11.5cqw,28cqh)}
+body.sec .photo .over.center .num{font-size:min(25cqw,56cqh)}
+body.sec .flip{gap:2cqw}
+body.sec .flip span{width:35cqw;font-size:min(23cqw,42cqh)}
+body.sec .flip .ss{width:16cqw;margin:0;opacity:1;align-self:end;height:min(30cqh,22cqw);font-size:min(10cqw,18cqh)}
 @media (orientation:portrait){
+  body.sec .digital,body.sec .thin{font-size:25cqw}
+  body.sec .side .digital{font-size:20cqw}
   .shift{flex-direction:column;gap:3cqh}
   .digital,.thin{font-size:30cqw}
   .dial,.ringbox{width:min(80cqw,44cqh);height:min(80cqw,44cqh)}
@@ -195,7 +210,7 @@ body.night .colors{display:none}
   <section><h2>画面</h2><div class="row" id="tabs"></div></section>
   <section><h2>デザイン</h2><div class="row" id="designs"></div></section>
   <section class="colors"><h2>色</h2><div class="row"><button class="sw" data-c="#ff9f0a" style="--c:#ff9f0a" aria-label="オレンジ"></button><button class="sw" data-c="#f4f4f6" style="--c:#f4f4f6" aria-label="白"></button><button class="sw" data-c="#30d158" style="--c:#30d158" aria-label="緑"></button><button class="sw" data-c="#64d2ff" style="--c:#64d2ff" aria-label="水色"></button><button class="sw" data-c="#ff6482" style="--c:#ff6482" aria-label="ピンク"></button></div></section>
-  <section><h2>表示</h2><div class="row"><button id="night"></button><button id="h12" aria-pressed="false"></button><button id="fs">全画面</button></div></section>
+  <section><h2>表示</h2><div class="row"><button id="night"></button><button id="h12" aria-pressed="false"></button><button id="sec" aria-pressed="false"></button><button id="fs">全画面</button></div></section>
   <section><h2>天気の場所</h2><select id="city" aria-label="天気の場所"></select></section>
   <section><h2>ニュースの配信元</h2><select id="cat" aria-label="ニュースの配信元"></select>
     <form id="feed-form" novalidate>
@@ -217,7 +232,7 @@ try{Object.assign(prefs,JSON.parse(localStorage.getItem("standby2")||"{}"))}catc
 const save=()=>{try{localStorage.setItem("standby2",JSON.stringify(prefs))}catch(e){}};
 
 /* ---------- parts ---------- */
-const HM='<span class="hh"></span><span class="blink">:</span><span class="mm"></span>';
+const HM='<span class="hh"></span><span class="blink">:</span><span class="mm"></span><span class="ss"></span>';
 const DIAL=c=>`<svg class="dial ${c||""}" viewBox="-100 -100 200 200" role="img" aria-label="アナログ時計"></svg>`;
 const CAL='<div class="cal"><div class="month"></div><div class="days"></div></div>';
 const DATE='<div class="date"></div>';
@@ -232,9 +247,9 @@ const WORLD=[["東京","Asia/Tokyo"],["ロンドン","Europe/London"],["ニュ�
 const PAGES=[
  ["時計",[
    face(`<div class="num digital">${HM}</div>${DATE}`,"","stack"),
-   face(`<div class="num float"><span class="hh"></span><span class="mm"></span></div>`),
+   face(`<div class="num float"><span class="hh"></span><span class="mm"></span><span class="ss"></span></div>`),
    `<section class="face solar"><div class="sun"></div><div class="shift stack"><div class="num thin">${HM}</div>${DATE}</div></section>`,
-   face(`<div class="num flip"><span class="hh"></span><span class="mm"></span></div>${DATE}`,"","stack"),
+   face(`<div class="num flip"><span class="hh"></span><span class="mm"></span><span class="ss"></span></div>${DATE}`,"","stack"),
    face(DIAL(),"big"),
    face(DIAL("clean"),"big"),
    face(`<div class="world">${WORLD.map(w=>`<div><small>${w[0]}</small><b class="num" data-tz="${w[1]}"></b></div>`).join("")}</div>`)
@@ -302,13 +317,14 @@ function draw(){
   const d=new Date(),H=d.getHours(),M=d.getMinutes(),S=d.getSeconds();
   all(".hh",e=>e.textContent=prefs.h12?(H%12||12):pad(H));
   all(".mm",e=>e.textContent=pad(M));
+  all(".ss",e=>e.textContent=pad(S));
   document.documentElement.style.setProperty("--blink",S%2?.35:1);
   const date=(prefs.h12?(H<12?"午前　":"午後　"):"")+`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`;
   all(".date",e=>e.textContent=date);
   all(".dial .h",e=>e.setAttribute("transform",`rotate(${(H%12)*30+M*.5})`));
   all(".dial .m",e=>e.setAttribute("transform",`rotate(${M*6+S*.1})`));
   all(".dial .s",e=>e.setAttribute("transform",`rotate(${S*6})`));
-  all("[data-tz]",e=>e.textContent=d.toLocaleTimeString("ja-JP",{timeZone:e.dataset.tz,hour:"numeric",minute:"2-digit",hour12:prefs.h12}));
+  all("[data-tz]",e=>e.textContent=d.toLocaleTimeString("ja-JP",{timeZone:e.dataset.tz,hour:"numeric",minute:"2-digit",second:prefs.sec?"2-digit":undefined,hour12:prefs.h12}));
   if(d.toDateString()!=calKey){calKey=d.toDateString();calendar(d)}
   if(M!=lastMin){
     lastMin=M;applyNight();solar(d);
@@ -571,6 +587,8 @@ all(".sw",b=>b.onclick=()=>{setColor(b.dataset.c);save()});
 $("night").onclick=()=>{prefs.night={auto:"on",on:"off",off:"auto"}[prefs.night];applyNight();save()};
 const h12Label=()=>{$("h12").textContent=prefs.h12?"12時間表示":"24時間表示";$("h12").setAttribute("aria-pressed",prefs.h12)};
 $("h12").onclick=()=>{prefs.h12=!prefs.h12;h12Label();draw();save()};
+const secLabel=()=>{document.body.classList.toggle("sec",!!prefs.sec);$("sec").textContent="秒: "+(prefs.sec?"オン":"オフ");$("sec").setAttribute("aria-pressed",!!prefs.sec)};
+$("sec").onclick=()=>{prefs.sec=!prefs.sec;secLabel();draw();save()};
 const root=document.documentElement;
 if(!root.requestFullscreen)$("fs").hidden=true;
 $("fs").onclick=()=>{(document.fullscreenElement?document.exitFullscreen():root.requestFullscreen()).catch(()=>{})};
@@ -579,6 +597,6 @@ let lock=null;
 async function wake(){if(lock&&!lock.released)return;try{lock=await navigator.wakeLock.request("screen")}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){wake();lastMin=-1}});
 
-setColor(prefs.color);h12Label();renderWeather();renderNews();loadNews();tick();drawTimer();place();marks();loadWeather();loadPhotos();show();wake();
+setColor(prefs.color);h12Label();secLabel();renderWeather();renderNews();loadNews();tick();drawTimer();place();marks();loadWeather();loadPhotos();show();wake();
 </script>
 </body></html>
